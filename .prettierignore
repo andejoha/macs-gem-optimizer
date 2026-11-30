@@ -4,3 +4,7 @@ coverage
 # Real player-data fixtures captured for tests: arbitrary formatting from
 # the original capture, not meant to be reformatted.
 test/fixtures
+
+# Written by the benchmark scripts, which control the formatting.
+benchmark/results
+benchmark/scenarios/generated.json

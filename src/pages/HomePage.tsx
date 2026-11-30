@@ -12,7 +12,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
-import type { BonusMode, OptimizeRequest } from '../types/api';
+import type { BonusMode } from '../types/api';
 import { BONUS_MODES } from '../core/models';
 import TextButton from '../components/buttons/TextButton';
 import IconButton from '../components/buttons/IconButton';
@@ -21,8 +21,7 @@ import WelcomeDialog from '../components/tutorial/WelcomeDialog';
 import TutorialDialog from '../components/tutorial/TutorialDialog';
 import { LOGO_URL } from '../utils/publicAssets';
 import ImportExportDialog from '../components/toolbar/ImportExportDialog';
-import { allStacksToInventoryItems } from '../types/inventory';
-import { dormantContribution } from '../utils/gemPowerCost';
+import { buildOptimizeRequest } from '../utils/optimizeRequest';
 import GearGrid from '../components/gear/GearGrid';
 import InventorySection from '../components/inventory/InventorySection';
 import { optimize, optimizeWithProgress } from '../services/gemApi';
@@ -140,17 +139,7 @@ export default function HomePage() {
     setError(null);
     setProgress(null);
     try {
-      // When upgrades are enabled, dormant gems are re-activated: they enter
-      // the inventory as regular copies and their stored GP is spent back into
-      // the pool (subtracted).  The pool may go negative if the player's raw
-      // pool is smaller than the total dormant GP — the upgrade search handles
-      // this by finding upgrades that close the resulting gap.
-      const dormantGP = stacks.reduce((sum, s) => sum + dormantContribution(s), 0);
-      const request: OptimizeRequest = {
-        gem_power: gemPower - dormantGP,
-        gem_setup: gemSetup,
-        inventory: allStacksToInventoryItems(stacks),
-      };
+      const request = buildOptimizeRequest({ gemSetup, gemPower, stacks });
       let optimizeResponse;
       try {
         optimizeResponse = await optimizeWithProgress(request, enableUpgrades, convert1Star, bonusMode, (evt) => setProgress(evt));
