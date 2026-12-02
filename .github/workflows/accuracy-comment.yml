@@ -1,0 +1,49 @@
+name: Accuracy comment
+
+# Posts the accuracy report of a pull request's CI run as a single comment
+# that later runs update. Runs in the context of the base repository, so it
+# can write comments for pull requests from forks too; it never executes
+# anything from the pull request.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: accuracy-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          # The pull request is found from the commit the run tested, not from
+          # anything inside the downloaded artifact.
+          pr_number="$(gh api "repos/$GH_REPO/pulls?state=open" --paginate \
+            --jq "[.[] | select(.head.sha == \"$HEAD_SHA\") | .number] | first // empty")"
+          if [ -z "$pr_number" ]; then
+            echo "No open pull request for $HEAD_SHA; nothing to comment on."
+            exit 0
+          fi
+
+          comment_id="$(gh api "repos/$GH_REPO/issues/$pr_number/comments" --paginate \
+            --jq '[.[] | select(.body | startswith("<!-- accuracy-report -->")) | .id] | first // empty')"
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment_id" -F body=@accuracy-report.md
+          else
+            gh api --method POST "repos/$GH_REPO/issues/$pr_number/comments" -F body=@accuracy-report.md
+          fi

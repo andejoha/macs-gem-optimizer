@@ -30,10 +30,12 @@ npm run format:check    # prettier --check .
 npm run format          # prettier --write .
 npm test                # vitest run (test/**/*.test.ts)
 npm run test:watch      # vitest watch mode
+npm run benchmark       # compare the optimizer to the stored optimum, print a markdown report
+npm run benchmark:solve # offline: recompute the stored optimum (slow)
 ```
 
 Run a single test file: `npx vitest run test/core/optimizer.test.ts`. CI (`.github/workflows/ci.yml`)
-runs lint, format:check, build, then test, in that order — match that order locally before pushing.
+runs lint, format:check, build, test, then the accuracy report, in that order — match that order locally before pushing.
 `ci.yml` is a reusable workflow (`pull_request` + `workflow_call`): PRs run it directly, and
 `.github/workflows/pages.yml` calls it on every push to `main` with `vite_base: /macs-gem-optimizer/`
 and `upload_pages_artifact: true` before deploying — see Deployment below.
@@ -129,6 +131,17 @@ state can't poison subsequent runs.
   the component tree.
 - `src/utils/setupCodec.ts` — encodes/decodes a gear+inventory setup for import/export
   (`src/components/toolbar/ImportExportDialog.tsx`).
+
+## Accuracy benchmark
+
+`benchmark/` measures how close the optimizer gets to the proven best plan; see `benchmark/README.md`.
+`benchmark:solve` computes the optimum offline with an exact branch and bound (`benchmark/solver/`) and
+commits it to `benchmark/results/<configuration>.json`; `benchmark` replays the optimizer against it.
+It is keyed by feature configuration (`benchmark/configurations.ts`) so upgrades, conversion and bonus
+modes can be added later. CI posts the report to the run summary and, via
+`.github/workflows/accuracy-comment.yml`, to the pull request. It never fails the build on a gap. After
+changing game data (`src/core/data.ts`, `constants.ts`) or the solver, results turn stale and need
+`npm run benchmark:solve` again.
 
 ## Deployment
 

@@ -27,6 +27,17 @@ jobs:
         env:
           VITE_BASE: ${{ inputs.vite_base || '/' }}
       - run: npm test
+      # Informational: reports how close the optimizer gets to the proven
+      # optimum without failing the run on a gap.
+      - name: Accuracy report
+        run: |
+          npm run benchmark -- --output accuracy-report.md
+          cat accuracy-report.md >> "$GITHUB_STEP_SUMMARY"
+      - if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: accuracy-report
+          path: accuracy-report.md
       - if: ${{ inputs.upload_pages_artifact }}
         run: cp dist/index.html dist/404.html
       - if: ${{ inputs.upload_pages_artifact }}

@@ -20,7 +20,7 @@
 
 import type { GemInfo, GemSetup } from '../types/api';
 import type { InventoryGemStack } from '../types/inventory';
-import { SLOT_ORDER } from './gearAssets';
+import { SLOT_ORDER } from '../core/constants';
 import { parseRank } from './rankUtils';
 
 const VERSION = 0x01;
