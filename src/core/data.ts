@@ -180,6 +180,7 @@ const GEM_LIST: readonly GemDef[] = [
   { id: 5027, name: 'Leviathan Tomb', starRating: 5, bonusGemIds: [2003, 2026, 2028, 5021, 5022], sortPriority: 27 },
   { id: 5028, name: 'Hellbound Desire', starRating: 5, bonusGemIds: [2023, 2025, 2017, 5009, 5016], sortPriority: 28 },
   { id: 5029, name: 'Enigma Latera', starRating: 5, bonusGemIds: [2031, 2028, 2026, 5016, 5026], sortPriority: 29 },
+  { id: 5030, name: 'Chronocyst', starRating: 5, bonusGemIds: [2031, 2017, 2029, 5010, 5014], sortPriority: 29 },
   // ----- 2-star gems -----
   { id: 2001, name: 'Power & Command', starRating: 2, bonusGemIds: [1007, 2003, 2004], sortPriority: 1 },
   { id: 2002, name: "Follower's Burden", starRating: 2, bonusGemIds: [1017, 2001, 2005], sortPriority: 2 },
@@ -218,6 +219,7 @@ const GEM_LIST: readonly GemDef[] = [
   { id: 2035, name: 'Seething Polestar', starRating: 2, bonusGemIds: [1024, 2025, 2029], sortPriority: 35 },
   { id: 2036, name: 'Prong Crag', starRating: 2, bonusGemIds: [1025, 2031, 2029], sortPriority: 37 },
   { id: 2037, name: 'Necroplasmic Totem', starRating: 2, bonusGemIds: [1016, 2026, 2028], sortPriority: 36 },
+  { id: 2038, name: 'Dulcet Malady', starRating: 2, bonusGemIds: [1027, 2034, 2016], sortPriority: 36 },
   // ----- 1-star gems -----
   { id: 1001, name: 'The Black Rose', starRating: 1, bonusGemIds: [1009, 1010], sortPriority: 1 },
   { id: 1002, name: 'Nightmare Wreath', starRating: 1, bonusGemIds: [1011, 1012], sortPriority: 2 },
